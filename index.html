@@ -752,7 +752,7 @@ var ESPERA_MAXIMA = 180000;   // Apps Script permite hasta 6 minutos por llamada
  * disponible: asistente») y uno cree que el módulo está malo.
  * Sube junto con VERSION_SERVIDOR de Code.gs.
  */
-var VERSION_PANTALLA = 6;
+var VERSION_PANTALLA = 7;
 var SERVIDOR_VIEJO = false;
 var SESION = null;
 var PARAMS = (function(){
@@ -5228,7 +5228,13 @@ function vistaTabla(nombre){
     armazon(t.titulo, 'Configuración');
     cuerpo = $('cuerpo');
     var colDepto = t.columnas.filter(function(c){ return c.c === 'DEPARTAMENTO' || c.c === 'LINEA' || c.c === 'TIPO' && nombre === 'EQUIPOS'; })[0];
-    var visibles = t.columnas.filter(function(c){ return !c.auto && c.c !== 'ORDEN' && c.c !== 'AYUDA'; }).slice(0, 7);
+    var todas = t.columnas.filter(function(c){ return !c.auto && c.c !== 'ORDEN' && c.c !== 'AYUDA'; });
+    var visibles = todas.slice(0, 7);
+    // En la tabla caben siete columnas. Si ACTIVO quedó fuera por el
+    // corte, se le hace lugar: saber quién está de baja es justo lo que
+    // uno viene a ver en estas tablas.
+    var act = todas.filter(function(c){ return c.c === 'ACTIVO'; })[0];
+    if (act && visibles.indexOf(act) < 0) visibles = visibles.slice(0, 6).concat([act]);
     cuerpo.innerHTML = '<p class="guia">' + h(t.ayuda) + '</p>' +
       '<div class="filtros"><input id="tTexto" placeholder="Buscar" value="' + h(filtro.texto) + '">' +
       (colDepto ? '<select id="tDepto">' + opciones(colDepto.op.filter(Boolean), filtro.depto, 'Todos los departamentos') + '</select>' : '') +
