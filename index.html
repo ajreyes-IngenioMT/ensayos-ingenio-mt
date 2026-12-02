@@ -240,6 +240,10 @@
   .resta{margin:2px 0 4px;font-size:13.5px;font-weight:600;color:var(--tenue)}
   .resta.ok{color:var(--verde)}
   .resta.mal{color:var(--error)}
+  /* Aviso chico debajo de una casilla, cuando algo no viene del servidor. */
+  .aviso-chico{display:block;margin-top:5px;font-size:12px;line-height:1.45;color:#8a5a00;
+    background:#fff6e0;border-left:3px solid #E2A400;border-radius:0 6px 6px 0;padding:6px 9px}
+  .aviso-chico b{color:#6b4600}
   .ayuda-var{margin-top:8px;border:1px solid var(--linea);border-radius:8px;padding:8px 10px;background:var(--papel)}
   .ayuda-var summary{cursor:pointer;font-size:13px;color:var(--verde);font-weight:600}
   .ayuda-var .tabla td{font-size:12.5px}
@@ -752,7 +756,7 @@ var ESPERA_MAXIMA = 180000;   // Apps Script permite hasta 6 minutos por llamada
  * disponible: asistente») y uno cree que el módulo está malo.
  * Sube junto con VERSION_SERVIDOR de Code.gs.
  */
-var VERSION_PANTALLA = 8;
+var VERSION_PANTALLA = 9;
 var SERVIDOR_VIEJO = false;
 var SESION = null;
 var PARAMS = (function(){
@@ -1683,6 +1687,86 @@ function selectEquipos(id, equipos, actual){
     ? '<option value="' + h(actual) + '" selected>' + h(actual) + ' (fuera del catálogo)</option>' : '') + '</select>';
 }
 
+/**
+ * Los equipos del ingenio, también aquí.
+ *
+ * La lista buena es la de la hoja EQUIPOS y la manda el servidor. Esta
+ * copia solo se usa cuando el servidor no devuelve ningún código para
+ * una clase: entonces, en lugar de dejar la casilla vacía con un
+ * «(sin código)» que no se puede guardar, salen los códigos del ingenio
+ * y el trabajo no se detiene. Cuando eso pasa, la casilla lo dice.
+ *
+ * Está aquí a propósito: esta pantalla se actualiza sola desde GitHub,
+ * así que una corrección llega aunque el Code.gs del libro se haya
+ * quedado atrás.
+ */
+var EQUIPOS_RESPALDO = {
+  AGUILON: [
+    ["E-16001","CONDOR 600 M-12 JACTO JP-75"],
+    ["E-16002","CONDOR 600 M-12 JACTO JP-75"],
+    ["E-16003","CONDOR 600 M-12 JACTO JP-75"],
+    ["E-16004","CONDOR 600 M-12 JACTO JP-75"],
+    ["E-16005","CONDOR 800 M-12"],
+    ["E-16006","CONDOR 800 M-12"],
+    ["E-16007","CONDOR 800 M-12"],
+    ["E-16008","CONDOR 800 M-12"],
+    ["E-16009","CONDOR 800 M-12"],
+    ["E-16010","CONDOR 800 AM-12"],
+    ["E-16011","COLUMBIA AM 14 JP 150"],
+    ["E-16012","CONDOR 800 M-12"],
+    ["E-16013","CONDOR 800 M-12"],
+    ["E-16014","CONDOR 800 M-12"],
+    ["E-16015","CONDOR 800 M-12"],
+    ["E-16016","CONDOR 800 AM-14 ELECTROELETRÔNICO JSC 5000"],
+    ["E-16019","CONDOR 800 AM-14 ELECTROELETRÔNICO JSC 5000"],
+    ["E-16020","CONDOR 800 AM-14 ELECTROELETRÔNICO JSC 5000"]],
+  DRON: [
+    ["T30-1","DJI Agras T30"],
+    ["T40-1","DJI Agras T40"],
+    ["T50-1","DJI Agras T50"],
+    ["T50-2","DJI Agras T50"],
+    ["T50-3","DJI Agras T50"],
+    ["T50-4","DJI Agras T50"],
+    ["T50-5","DJI Agras T50"],
+    ["T100-1","DJI Agras T100"],
+    ["T100-2","DJI Agras T100"],
+    ["T100-3","DJI Agras T100"],
+    ["T100-4","DJI Agras T100"]],
+  MANUAL: [
+    ["PRESION-MANUAL","Bomba de mochila de presión manual"]],
+  CONSTANTE: [
+    ["PRESION-CONSTANTE","Bomba de mochila de presión constante"]],
+  TRACTOR: [
+    ["A11031","Tractor FIQ","MECANIZACION"],
+    ["A11041","Tractor FIQ","MECANIZACION"],
+    ["A11047 HC","Tractor FIQ","MECANIZACION"],
+    ["A11050","Tractor FIQ","MECANIZACION"],
+    ["A11054 HC","Tractor FIQ","MECANIZACION"],
+    ["A11068","Tractor FIQ","MECANIZACION"],
+    ["A11071","Tractor FIQ","MECANIZACION"],
+    ["A11080","Tractor FIQ","MECANIZACION"],
+    ["A11082","Tractor FIQ","MECANIZACION"],
+    ["A11094 HC","Tractor FIQ","MECANIZACION"],
+    ["A11095","Tractor FIQ","MECANIZACION"],
+    ["A11096","Tractor FIQ","MECANIZACION"]],
+  FERTILIZADORA: [
+    ["E01033","Fertilizadora FIQ FM","MECANIZACION"],
+    ["E01034","Fertilizadora FIQ","MECANIZACION"],
+    ["E01035","Fertilizadora FIQ","MECANIZACION"],
+    ["E01037","Fertilizadora FIQ","MECANIZACION"],
+    ["E01038","Fertilizadora FIQ","MECANIZACION"],
+    ["E01039","Fertilizadora FIQ FM","MECANIZACION"],
+    ["E01040","Fertilizadora FIQ","MECANIZACION"],
+    ["E01041","Fertilizadora FIQ FM","MECANIZACION"],
+    ["E01042","Fertilizadora FIQ FM","MECANIZACION"],
+    ["E01043","Fertilizadora FIQ","MECANIZACION"],
+    ["E01044","Fertilizadora FIQ FM","MECANIZACION"],
+    ["E01045","Fertilizadora FIQ","MECANIZACION"],
+    ["E01046","Fertilizadora FIQ","MECANIZACION"],
+    ["E01047","Fertilizadora FIQ","MECANIZACION"],
+    ["E01048","Fertilizadora FIQ","MECANIZACION"]]
+};
+
 /* ------------------- Actividades del plan (catálogo) ------------------- */
 var GRUPOS_PLAN = [['MUESTREO', 'Muestreos'], ['ENTREGA', 'Entregas a otro departamento'],
                    ['VUELO', 'Vuelos con dron'], ['COSECHA', 'Cosecha'],
@@ -2252,7 +2336,7 @@ function cablearArchivos(raiz, alBorrar){
  * traen días, frecuencia y variables; se pueden ajustar aquí.
  */
 function vistaNuevoEnsayo(depto){
-  var NE = { lotes: [], form: null, trats: [] };
+  var NE = { lotes: [], form: null, trats: [], depto: depto };
   var cuerpo = armazon('Nuevo ensayo', '');
   api('formularioEnsayo', depto, '').then(function(f){
     NE.form = f;
@@ -2295,7 +2379,8 @@ function vistaNuevoEnsayo(depto){
       '<div class="fila"><div><label>Fecha de aplicación *</label><input id="nFecha" type="date" value="' + fechaHoyISO() + '"></div>' +
       '<div><label>¿Cómo se aplica?</label><select id="nTipoEquipo">' +
         opciones(f.equipos.map(function(g){ return { v: g.tipo, t: g.nombre }; }), '', 'Sin definir') + '</select></div>' +
-      '<div><label>Equipo</label><select id="nEquipo"><option value="">Elija primero cómo se aplica</option></select></div>' +
+      '<div><label>Equipo</label><select id="nEquipo"><option value="">Elija primero cómo se aplica</option></select>' +
+        '<div id="nEquipoNota"></div></div>' +
       '<div><label>¿Llega a cosecha?</label><select id="nCosecha">' + opciones([{ v: 'SI', t: 'Sí' }, { v: 'NO', t: 'No' }], 'SI') + '</select></div></div>' +
       '<p class="guia" style="margin-top:8px">Todo el cronograma se cuenta en días después de esta fecha (DDA).</p>' +
     '</section>' +
@@ -2440,10 +2525,31 @@ function vistaNuevoEnsayo(depto){
     var sel = $('nEquipo');
     if (!g) { sel.innerHTML = '<option value="">Elija primero cómo se aplica</option>'; sel.disabled = true; return; }
     sel.disabled = false;
-    sel.innerHTML = (g.sinCodigo || !g.equipos.length ? '<option value="">' + h(g.nombre) + ' (sin código)</option>' : '') +
-      g.equipos.map(function(q){
+
+    // Si el servidor no mandó códigos para esta clase, se usan los del
+    // respaldo. Pasa cuando el Code.gs del libro quedó atrás o cuando la
+    // hoja EQUIPOS se descuadró; en cualquiera de los dos casos el
+    // técnico tiene que poder escoger su equipo igual.
+    var lista = g.equipos || [], deRespaldo = false;
+    if (!lista.length && EQUIPOS_RESPALDO[g.tipo]) {
+      var depto = (NE.depto || '').toUpperCase();
+      lista = EQUIPOS_RESPALDO[g.tipo].filter(function(q){
+        return !q[2] || !depto || q[2].toUpperCase() === depto;
+      }).map(function(q){ return { codigo: q[0], desc: q[1] }; });
+      deRespaldo = lista.length > 0;
+    }
+
+    sel.innerHTML = (g.sinCodigo || !lista.length ? '<option value="">' + h(g.nombre) + ' (sin código)</option>' : '') +
+      lista.map(function(q){
         return '<option value="' + h(q.codigo) + '">' + h(q.codigo) + (q.desc ? ' · ' + h(q.desc) : '') + '</option>';
       }).join('');
+
+    var nota = $('nEquipoNota');
+    if (nota) nota.innerHTML = deRespaldo
+      ? '<span class="aviso-chico">Estos códigos salen de la lista del módulo, no de la hoja EQUIPOS. ' +
+        'El servidor no devolvió ninguno: pegue el <b>Code.gs</b> nuevo y vuelva a implementar, ' +
+        'o corra <b>Instalar / reparar estructura</b>.</span>'
+      : '';
   }
 
   /** Avisa cómo quedaron repartidas las repeticiones entre los lotes. */

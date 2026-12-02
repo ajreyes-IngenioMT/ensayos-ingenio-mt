@@ -26,7 +26,7 @@
  * campo es peor que esperar.
  * =================================================================== */
 
-var VERSION = 'ensayos-v8';
+var VERSION = 'ensayos-v9';
 var CACHE_APP    = VERSION + '-app';     // la pantalla y sus archivos
 var CACHE_MAPA   = VERSION + '-mapa';    // Leaflet
 var CACHE_IMAGEN = VERSION + '-imagen';  // las imágenes de satélite
