@@ -756,7 +756,7 @@ var ESPERA_MAXIMA = 180000;   // Apps Script permite hasta 6 minutos por llamada
  * disponible: asistente») y uno cree que el módulo está malo.
  * Sube junto con VERSION_SERVIDOR de Code.gs.
  */
-var VERSION_PANTALLA = 9;
+var VERSION_PANTALLA = 10;
 var SERVIDOR_VIEJO = false;
 var SESION = null;
 var PARAMS = (function(){
@@ -766,6 +766,14 @@ var PARAMS = (function(){
   return o;
 })();
 var ENSAYO_INICIAL = D.idEnsayo || PARAMS.ensayo || '';
+
+/** La dirección desde la que se abrió el módulo, sin el archivo ni los parámetros. */
+function origenModulo(){
+  try {
+    if (location.protocol !== 'https:') return '';
+    return location.origin + location.pathname.replace(/[^/]*$/, '');
+  } catch (e) { return ''; }
+}
 
 /* ------------------------- almacenamiento local ------------------------- */
 var Local = {
@@ -1132,7 +1140,10 @@ function llamarServidor(metodo, args){
     }
     if (!API_URL) return fin(new Error('Falta la dirección del servidor.'));
     fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                     body: JSON.stringify({ metodo: metodo, args: args || [] }) })
+                     // De dónde se abrió el módulo: con eso el libro sabe qué
+                     // dirección poner en los botones de los correos, en vez
+                     // de mandar a la gente al /exec de Apps Script.
+                     body: JSON.stringify({ metodo: metodo, args: args || [], origen: origenModulo() }) })
       .then(function(r){ return r.text(); })
       .then(function(t){
         var r;
