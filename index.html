@@ -4,7 +4,22 @@
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0D9440">
+<meta name="theme-color" content="#0D9440" id="metaTema">
+
+<!-- El tema se aplica antes de pintar, si no la pantalla da un
+     fogonazo blanco al abrir de noche. Lo guardado puede ser
+     claro, oscuro o auto; en el documento solo hay claro u oscuro. -->
+<script>
+(function(){
+  try {
+    var g = localStorage.getItem('ens_tema') || 'auto';
+    var oscuro = g === 'oscuro' ||
+      (g === 'auto' && window.matchMedia &&
+       window.matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.setAttribute('data-tema', oscuro ? 'oscuro' : 'claro');
+  } catch (e) {}
+})();
+</script>
 <title>Módulo de Ensayos · Ingenio Madre Tierra</title>
 
 <!-- Aplicación de teléfono. En GitHub Pages estos archivos existen y el
@@ -31,7 +46,50 @@
     --sombra:0 1px 3px rgba(0,0,0,.06), 0 4px 16px rgba(0,0,0,.04);
     --radio:10px;
     --mono:ui-monospace,Menlo,Consolas,monospace;
+    --sobre-marca:#fff;
   }
+
+  /* ======================== MODO OSCURO ========================
+     La misma marca, con los papeles al revés: el verde sube de brillo
+     para que se siga leyendo sobre fondo oscuro, y los fondos de las
+     tarjetas quedan apenas más claros que la página, como una hoja
+     sobre el escritorio. El mapa y las fotos no se tocan. */
+  :root[data-tema="oscuro"]{
+    --verde:#3FC173; --verde-hover:#5FD48D; --lima:#A9D43F; --verde-tenue:#17301F;
+    --ink:#E9ECE9; --texto:#C2C7C2; --tenue:#8C938C; --linea:#2E332E;
+    --papel:#121512; --blanco:#1A1E1A;
+    --ok:#3FC173; --acento:#E0A92B; --ambar:#332A14; --error:#FF6B5A; --rojo-tenue:#3A1F1C;
+    --azul:#6FB3F2; --azul-tenue:#16232F; --lima-tenue:#1E2A12;
+    --violeta:#A99BF5; --violeta-tenue:#221E36;
+    --naranja:#F0A06A; --naranja-tenue:#32221A; --teal:#46BDBD; --teal-tenue:#132A2A;
+    --sombra:0 1px 3px rgba(0,0,0,.5), 0 4px 16px rgba(0,0,0,.35);
+    --sobre-marca:#09210F;
+    color-scheme:dark;
+  }
+  /* Los tintes sueltos que no estaban en variables. */
+  :root[data-tema="oscuro"] .chip.cosechado,
+  :root[data-tema="oscuro"] .chip.cerrado{background:#1D2A36;color:#9CC4E8}
+  :root[data-tema="oscuro"] .tipo-act.ENTREGA{background:#241E33;color:#B3A3F0}
+  :root[data-tema="oscuro"] tr.total td{background:#20241F}
+  :root[data-tema="oscuro"] table.tabla tr.tarde td{background:#33201D}
+  :root[data-tema="oscuro"] table.tabla tr.pronto td{background:#302A17}
+  :root[data-tema="oscuro"] .ayuda-caja{background:#1E231E}
+  :root[data-tema="oscuro"] .aviso-chico{background:#2E2616;color:#E8C97A;border-left-color:#E0A92B}
+  :root[data-tema="oscuro"] .aviso-chico b{color:#F2DFA8}
+  /* El mapa de satélite es oscuro de por sí; solo se bajan los paneles. */
+  :root[data-tema="oscuro"] .leaflet-control,
+  :root[data-tema="oscuro"] .leaflet-bar a{background:var(--blanco);color:var(--ink)}
+  :root[data-tema="oscuro"] img.foto,
+  :root[data-tema="oscuro"] .logo img{filter:brightness(.94)}
+  /* El selector de tema, al pie del menú. */
+  .lat-tema{padding:10px 14px 4px;border-top:1px solid var(--linea);margin-top:6px}
+  .lat-tema>span{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.7px;
+    color:var(--tenue);font-weight:700;margin-bottom:6px}
+  .tema-ops{display:flex;gap:4px}
+  .tema-op{flex:1;padding:6px 4px;font-size:12px;border:1px solid var(--linea);background:var(--blanco);
+    color:var(--texto);border-radius:7px}
+  .tema-op:hover{background:var(--verde-tenue);color:var(--verde)}
+  .tema-op.on{background:var(--verde);border-color:var(--verde);color:var(--sobre-marca);font-weight:600}
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
   body{background:var(--papel);color:var(--ink);overflow:hidden;
@@ -52,7 +110,7 @@
   label{display:block;font-size:11px;color:var(--tenue);margin:12px 0 4px;text-transform:uppercase;
         letter-spacing:.6px;font-weight:600}
   input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--linea);border-radius:8px;
-        background:#fff;font:inherit;color:var(--ink);transition:border-color .15s}
+        background:var(--blanco);font:inherit;color:var(--ink);transition:border-color .15s}
   input:focus,select:focus,textarea:focus{outline:0;border-color:var(--verde);box-shadow:0 0 0 3px rgba(13,148,64,.13)}
   input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--verde)}
   input[type=file]{padding:9px;background:var(--papel)}
@@ -64,12 +122,12 @@
            font-weight:400;color:var(--texto);margin:4px 0}
 
   /* ============================ BOTONES ============================ */
-  button{background:var(--verde);color:#fff;border:0;border-radius:8px;padding:11px 18px;font:inherit;
+  button{background:var(--verde);color:var(--sobre-marca);border:0;border-radius:8px;padding:11px 18px;font:inherit;
          font-weight:600;cursor:pointer;transition:background .15s;touch-action:manipulation}
   button:hover{background:var(--verde-hover)}
-  button.sec{background:#fff;color:var(--verde);border:1px solid var(--linea);font-weight:500}
+  button.sec{background:var(--blanco);color:var(--verde);border:1px solid var(--linea);font-weight:500}
   button.sec:hover{background:var(--verde-tenue);border-color:var(--verde)}
-  button.peligro{background:#fff;color:var(--error);border:1px solid #F0C9C4;font-weight:500}
+  button.peligro{background:var(--blanco);color:var(--error);border:1px solid #F0C9C4;font-weight:500}
   button.peligro:hover{background:var(--rojo-tenue)}
   button.chico{padding:6px 12px;font-size:13px}
   button.icono{background:none;border:0;color:var(--tenue);padding:4px 8px;font-size:20px;line-height:1}
@@ -78,7 +136,7 @@
   .acciones{margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 
   /* ============================ ARMAZÓN ============================ */
-  header.barra{flex:0 0 auto;background:#fff;border-bottom:3px solid var(--verde);display:flex;align-items:center;
+  header.barra{flex:0 0 auto;background:var(--blanco);border-bottom:3px solid var(--verde);display:flex;align-items:center;
     gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));box-shadow:0 1px 6px rgba(0,0,0,.04);z-index:20}
   header.barra .logo{height:38px;width:auto;flex:0 0 auto;cursor:pointer}
   header.barra .atras{background:none;border:0;color:var(--verde);font-size:30px;line-height:1;padding:0 6px 2px;flex:0 0 auto}
@@ -90,7 +148,7 @@
   .yo>button{background:var(--verde-tenue);color:var(--verde);border-radius:20px;padding:7px 12px;font-size:13px;
     display:flex;align-items:center;gap:6px;max-width:170px}
   .yo>button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .menu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border:1px solid var(--linea);border-radius:10px;
+  .menu{position:absolute;right:0;top:calc(100% + 6px);background:var(--blanco);border:1px solid var(--linea);border-radius:10px;
     box-shadow:0 10px 30px rgba(0,0,0,.14);min-width:220px;padding:6px;z-index:60}
   .menu .quien{padding:8px 10px 10px;border-bottom:1px solid var(--linea);margin-bottom:4px}
   .menu .quien b{display:block;font-size:14px}.menu .quien span{font-size:12px;color:var(--tenue)}
@@ -106,7 +164,7 @@
 
   /* ======================= TARJETAS Y CIFRAS ======================= */
   .cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:20px}
-  .c{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:13px 14px;box-shadow:var(--sombra)}
+  .c{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:13px 14px;box-shadow:var(--sombra)}
   .c b{display:block;font:700 23px/1.1 -apple-system,"Segoe UI",Roboto,sans-serif;color:var(--verde)}
   .c span{font-size:11px;color:var(--tenue);text-transform:uppercase;letter-spacing:.5px}
   .c.alerta b{color:var(--error)} .c.aviso b{color:var(--acento)}
@@ -115,7 +173,7 @@
   /* ------- tarjetas grandes del inicio ------- */
   .tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
   .tarjeta{position:relative;overflow:hidden;border:1px solid var(--linea);border-radius:16px;padding:18px 16px 16px;
-           background:#fff;text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;
+           background:var(--blanco);text-align:left;cursor:pointer;transition:transform .15s,box-shadow .15s,border-color .15s;
            box-shadow:var(--sombra);display:flex;flex-direction:column;gap:2px;min-height:132px}
   .tarjeta:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,0,0,.10)}
   .tarjeta i{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;margin-bottom:10px;
@@ -144,7 +202,7 @@
 
   /* ------- cifras grandes del tablero ------- */
   .cifrones{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin-bottom:16px}
-  .cifron{background:#fff;border:1px solid var(--linea);border-radius:14px;padding:14px;box-shadow:var(--sombra)}
+  .cifron{background:var(--blanco);border:1px solid var(--linea);border-radius:14px;padding:14px;box-shadow:var(--sombra)}
   .cifron i{display:block;width:26px;height:26px;color:var(--verde);margin-bottom:6px}
   .cifron i svg{width:26px;height:26px}
   .cifron b{display:block;font-size:26px;line-height:1.1;letter-spacing:-.5px}
@@ -175,7 +233,7 @@
   .opcion{background:var(--papel);border:1.5px solid var(--linea);border-radius:12px;padding:14px 12px;font:inherit;
           font-size:14.5px;color:var(--ink);text-align:left;cursor:pointer;transition:all .12s;min-height:52px}
   .opcion:hover{border-color:var(--verde);background:var(--papel);color:var(--ink)}
-  .opcion.on{background:var(--verde);border-color:var(--verde);color:#fff;font-weight:600}
+  .opcion.on{background:var(--verde);border-color:var(--verde);color:var(--sobre-marca);font-weight:600}
   .opcion.on:hover{background:var(--verde-hover)}
   button.peligro{background:var(--error);border-color:var(--error);color:#fff}
   button.peligro:hover:not([disabled]){background:#9B2D22;border-color:#9B2D22}
@@ -187,14 +245,14 @@
   .esp{border:1px solid var(--linea);border-radius:12px;padding:10px 10px 12px;margin-bottom:10px;background:var(--papel)}
   .esp label{margin-top:10px}
   table.datos10 input{padding:8px 8px;font-size:16px;text-align:center}
-  table.datos10 th:first-child,table.datos10 td:first-child{position:sticky;left:0;background:#fff;z-index:1}
+  table.datos10 th:first-child,table.datos10 td:first-child{position:sticky;left:0;background:var(--blanco);z-index:1}
   table.datos10 th:first-child{background:var(--papel)}
   table.datos10 td{padding:4px}
   table.datos10 .opcion.chica{width:100%;text-align:center;padding:8px 4px}
   .pestanas.chicas{margin:8px 0 2px;border:0}
   .pestanas.chicas button{font-size:13px;padding:7px 12px;border-radius:999px;background:var(--papel);
     border:1px solid var(--linea);margin-right:6px}
-  .pestanas.chicas button.on{background:var(--verde);border-color:var(--verde);color:#fff}
+  .pestanas.chicas button.on{background:var(--verde);border-color:var(--verde);color:var(--sobre-marca)}
   .opcion.una{min-height:46px}
   .foto-btn{display:inline-flex;align-items:center;gap:7px;cursor:pointer;margin:0;text-transform:none;
             letter-spacing:0;font-size:14px;color:var(--verde)}
@@ -249,7 +307,7 @@
   .ayuda-var .tabla td{font-size:12.5px}
 
   /* ------- menú lateral ------- */
-  .lateral{flex:0 0 232px;background:#fff;border-right:1px solid var(--linea);overflow-y:auto;
+  .lateral{flex:0 0 232px;background:var(--blanco);border-right:1px solid var(--linea);overflow-y:auto;
            padding:14px 10px 18px;display:flex;flex-direction:column;gap:14px}
   .lat-grupo{display:flex;flex-direction:column;gap:2px}
   .lat-grupo h3{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--tenue);
@@ -279,7 +337,7 @@
   body.en-campo .lateral{display:none}
 
   /* ------- portada ------- */
-  .portada{margin:-4px 0 18px;padding:22px 20px 20px;border-radius:18px;color:#fff;position:relative;overflow:hidden;
+  .portada{margin:-4px 0 18px;padding:22px 20px 20px;border-radius:18px;color:var(--sobre-marca);position:relative;overflow:hidden;
            background:linear-gradient(135deg,#0D9440 0%,#0A7A34 55%,#6E8F14 100%);box-shadow:0 8px 26px rgba(13,148,64,.22)}
   .portada:after{content:'';position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;
                  background:rgba(255,255,255,.09)}
@@ -294,9 +352,9 @@
   .resumen-portada .rojo{color:#FFD9D4}
   .depto-tarjeta b{font-size:15.5px}
   @media (max-width:420px){ .portada h1{font-size:22px} .portada{padding:18px 16px} }
-  .accion{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:15px 14px;text-align:left;
+  .accion{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:15px 14px;text-align:left;
     color:var(--ink);box-shadow:var(--sombra);transition:border-color .15s,transform .15s;position:relative;font-weight:400}
-  .accion:hover:not([disabled]){background:#fff;border-color:var(--verde);transform:translateY(-1px)}
+  .accion:hover:not([disabled]){background:var(--blanco);border-color:var(--verde);transform:translateY(-1px)}
   .accion i{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--verde-tenue);
     color:var(--verde);font-style:normal;margin-bottom:9px}
   .accion i svg{width:20px;height:20px}
@@ -304,10 +362,10 @@
   .accion span{font-size:12px;color:var(--tenue);line-height:1.35;display:block}
   .accion em{position:absolute;top:10px;right:10px;font-style:normal;font-size:11px;font-weight:700;background:var(--error);
     color:#fff;border-radius:10px;padding:1px 8px}
-  .depto{display:flex;align-items:center;gap:14px;width:100%;background:#fff;border:1px solid var(--linea);
+  .depto{display:flex;align-items:center;gap:14px;width:100%;background:var(--blanco);border:1px solid var(--linea);
     border-left:5px solid var(--verde);border-radius:var(--radio);padding:16px;text-align:left;color:var(--ink);
     box-shadow:var(--sombra);margin-bottom:10px;font-weight:400}
-  .depto:hover{background:#fff;border-color:var(--verde)}
+  .depto:hover{background:var(--blanco);border-color:var(--verde)}
   .depto .ico{width:46px;height:46px;border-radius:12px;background:var(--verde-tenue);color:var(--verde);
     display:grid;place-items:center;flex:0 0 auto}
   .depto .ico svg{width:24px;height:24px}
@@ -325,9 +383,9 @@
   .aviso-barra b{color:var(--ink)}
   .aviso-barra button{margin-top:8px}
 
-  .ens{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--linea);border-radius:var(--radio);
+  .ens{display:block;width:100%;text-align:left;background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);
     padding:14px 15px;margin-bottom:9px;color:var(--ink);box-shadow:var(--sombra);font-weight:400}
-  .ens:hover{background:#fff;border-color:var(--verde)}
+  .ens:hover{background:var(--blanco);border-color:var(--verde)}
   .ens .arriba{display:flex;gap:8px;align-items:flex-start}
   .ens .arriba b{flex:1;font-size:15px;line-height:1.3}
   .ens .linea{display:block;font-size:13px;color:var(--tenue);margin-top:3px}
@@ -335,7 +393,7 @@
   .ens .prox.tarde{color:var(--error)}
   .chip{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;background:#EFF2EE;color:var(--tenue);
     font-weight:600;white-space:nowrap}
-  .chip.planificado{background:#FFF6E3;color:var(--acento)}
+  .chip.planificado{background:var(--ambar);color:var(--acento)}
   .chip.establecido,.chip.en_seguimiento,.chip.realizado{background:var(--verde-tenue);color:var(--verde)}
   .chip.cosechado,.chip.cerrado{background:#EAF0F5;color:#325C86}
   .chip.cancelado{background:var(--rojo-tenue);color:var(--error)}
@@ -346,13 +404,13 @@
   .filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
   .filtros input,.filtros select{flex:1 1 150px;padding:9px 11px;font-size:14px}
   .pildoras{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
-  .pildora{background:#fff;border:1px solid var(--linea);color:var(--tenue);border-radius:18px;padding:7px 15px;
+  .pildora{background:var(--blanco);border:1px solid var(--linea);color:var(--tenue);border-radius:18px;padding:7px 15px;
     font-size:13px;white-space:nowrap;font-weight:500}
   .pildora:hover{background:var(--verde-tenue);color:var(--verde)}
-  .pildora.on{background:var(--verde);color:#fff;border-color:var(--verde)}
+  .pildora.on{background:var(--verde);color:var(--sobre-marca);border-color:var(--verde)}
 
   /* ============================ TABLAS ============================ */
-  .tabla-env{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--linea);border-radius:8px;background:#fff}
+  .tabla-env{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--linea);border-radius:8px;background:var(--blanco)}
   table.tabla{width:100%;border-collapse:collapse;font-size:13px}
   table.tabla th{font-size:10.5px;color:var(--tenue);font-weight:600;text-align:left;padding:10px 9px;
     border-bottom:1px solid var(--linea);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;background:#FBFCFB}
@@ -370,10 +428,10 @@
   /* ============================ FICHA ============================ */
   .ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--linea);
     border:1px solid var(--linea);border-radius:var(--radio);overflow:hidden;margin-bottom:18px}
-  .ficha div{background:#fff;padding:11px 13px}
+  .ficha div{background:var(--blanco);padding:11px 13px}
   .ficha span{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--tenue);margin-bottom:2px}
   .ficha b{font-size:14px;font-weight:600;word-break:break-word}
-  .texto-largo{background:#fff;border:1px solid var(--linea);border-radius:var(--radio);padding:13px 15px;
+  .texto-largo{background:var(--blanco);border:1px solid var(--linea);border-radius:var(--radio);padding:13px 15px;
     margin-bottom:14px;white-space:pre-wrap;font-size:14px;color:var(--texto)}
   .pestanas{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--linea);margin:0 0 16px;
     position:sticky;top:0;background:var(--papel);z-index:5}
@@ -382,7 +440,7 @@
   .pestanas button.on{color:var(--verde);border-bottom-color:var(--verde)}
   .pestanas button:hover{background:none;color:var(--ink)}
   .lotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-  .lote{background:#fff;border:1px solid var(--linea);border-left:4px solid var(--verde);border-radius:var(--radio);
+  .lote{background:var(--blanco);border:1px solid var(--linea);border-left:4px solid var(--verde);border-radius:var(--radio);
     padding:12px 14px;box-shadow:var(--sombra)}
   .lote.testigo{border-left-color:var(--lima)}
   .lote .cab{display:flex;align-items:center;gap:8px;margin-bottom:8px}
@@ -394,7 +452,7 @@
   .lote .ocupado{margin-top:8px;font-size:12px;color:var(--acento);background:var(--ambar);padding:6px 8px;border-radius:6px}
 
   .linea-tiempo{border-left:2px solid var(--linea);margin-left:8px;padding-left:16px}
-  .nota{position:relative;background:#fff;border:1px solid var(--linea);border-radius:8px;padding:11px 13px;margin-bottom:10px}
+  .nota{position:relative;background:var(--blanco);border:1px solid var(--linea);border-radius:8px;padding:11px 13px;margin-bottom:10px}
   .nota:before{content:'';position:absolute;left:-23px;top:15px;width:10px;height:10px;border-radius:50%;
     background:var(--verde);border:2px solid var(--papel)}
   .nota .cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--tenue)}
@@ -402,7 +460,7 @@
   .nota p{margin:6px 0 0;white-space:pre-wrap;font-size:14px;color:var(--texto)}
   .nota .quitar{position:absolute;right:6px;top:6px}
 
-  .archivo{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--linea);border-radius:8px;
+  .archivo{display:flex;align-items:center;gap:12px;background:var(--blanco);border:1px solid var(--linea);border-radius:8px;
     padding:10px 12px;margin-bottom:8px}
   .archivo .tipo{font:700 10px var(--mono);background:var(--verde-tenue);color:var(--verde);border-radius:6px;padding:8px 6px;
     min-width:58px;text-align:center}
@@ -410,7 +468,7 @@
   .archivo .txt b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .archivo .txt span{font-size:12px;color:var(--tenue)}
 
-  .actividad{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--linea);border-radius:8px;
+  .actividad{display:flex;gap:10px;align-items:flex-start;background:var(--blanco);border:1px solid var(--linea);border-radius:8px;
     padding:10px 12px;margin-bottom:8px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--texto);
     cursor:pointer}
   .actividad:hover{border-color:var(--verde)}
@@ -427,10 +485,10 @@
   .tipo-act.VUELO{background:#EAF0F5;color:#325C86}
   .tipo-act.COSECHA{background:var(--ambar);color:var(--acento)}
   .tipo-act.ENTREGA{background:#EDE7F6;color:#5E35B1}
-  .tipo-act.COSTO{background:#FBE9E7;color:#BF360C}
+  .tipo-act.COSTO{background:var(--rojo-tenue);color:#BF360C}
 
   /* tratamientos con varios productos */
-  .trat{background:#fff;border:1px solid var(--linea);border-left:4px solid var(--verde);border-radius:var(--radio);
+  .trat{background:var(--blanco);border:1px solid var(--linea);border-left:4px solid var(--verde);border-radius:var(--radio);
     padding:12px 14px;margin-bottom:10px;box-shadow:var(--sombra)}
   .trat .cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
   .trat .cab .tCod{width:90px;font:700 14px var(--mono)}
@@ -442,23 +500,23 @@
   tr.total td{font-weight:700;background:#FBFCFB}
 
   .buscador{position:relative}
-  .sugerencias{position:absolute;left:0;right:0;top:100%;z-index:40;background:#fff;border:1px solid var(--linea);
+  .sugerencias{position:absolute;left:0;right:0;top:100%;z-index:40;background:var(--blanco);border:1px solid var(--linea);
     border-radius:0 0 8px 8px;box-shadow:0 6px 20px rgba(0,0,0,.1);max-height:300px;overflow:auto}
-  .sug{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--linea);
+  .sug{display:block;width:100%;text-align:left;background:var(--blanco);border:0;border-bottom:1px solid var(--linea);
     padding:10px 13px;color:var(--ink);border-radius:0;font-weight:400}
   .sug:hover{background:var(--verde-tenue)}
   .sug b{font:600 13px var(--mono);margin-right:8px}
   .sug em{display:block;font-style:normal;font-size:12px;color:var(--tenue)}
   .lectura{background:var(--verde-tenue);border-left:3px solid var(--verde);padding:12px 14px;border-radius:0 6px 6px 0;
     font-size:14px;margin:0 0 16px;line-height:1.5}
-  .hall{background:#fff;border:1px solid var(--linea);border-left:4px solid var(--tenue);border-radius:8px;padding:12px 14px;margin-bottom:8px}
+  .hall{background:var(--blanco);border:1px solid var(--linea);border-left:4px solid var(--tenue);border-radius:8px;padding:12px 14px;margin-bottom:8px}
   .hall.error{border-left-color:var(--error)} .hall.advertencia{border-left-color:#E8A317} .hall.info{border-left-color:var(--verde)}
   .hall b{font-size:13.5px} .hall span{display:block;font-size:11px;color:var(--tenue);text-transform:uppercase;letter-spacing:.5px}
   .hall p{margin:6px 0 0;font-size:13px;color:var(--texto)}
 
   /* ======================= ARRASTRAR ARCHIVOS ======================= */
   .arrastre{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
-    min-height:120px;padding:18px;margin:6px 0 4px;border:2px dashed #C9D3C9;border-radius:12px;background:#fff;
+    min-height:120px;padding:18px;margin:6px 0 4px;border:2px dashed #C9D3C9;border-radius:12px;background:var(--blanco);
     text-align:center;cursor:pointer;text-transform:none;letter-spacing:0;font-weight:400;color:var(--texto);
     transition:border-color .15s,background .15s}
   .arrastre:hover,.arrastre.encima{border-color:var(--verde);background:var(--verde-tenue)}
@@ -481,10 +539,10 @@
   #aviso .x{position:absolute;right:6px;top:6px;background:none;color:#fff;opacity:.7;font-size:20px;padding:2px 8px}
   .velo{position:fixed;inset:0;background:rgba(20,30,24,.45);z-index:2000;display:flex;align-items:flex-end;justify-content:center}
   @media (min-width:700px){.velo{align-items:center}}
-  .ventana{background:#fff;width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto;
+  .ventana{background:var(--blanco);width:100%;max-width:640px;max-height:92vh;max-height:92dvh;overflow-y:auto;
     border-radius:16px 16px 0 0;padding:4px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -6px 30px rgba(0,0,0,.2)}
   @media (min-width:700px){.ventana{border-radius:14px}}
-  .ventana .cab{position:sticky;top:0;background:#fff;display:flex;align-items:center;gap:10px;padding:14px 0 10px;
+  .ventana .cab{position:sticky;top:0;background:var(--blanco);display:flex;align-items:center;gap:10px;padding:14px 0 10px;
     border-bottom:1px solid var(--linea);margin-bottom:6px;z-index:2}
   .ventana .cab b{flex:1;font-size:17px}
   .ventana iframe{width:100%;height:70vh;border:0;border-radius:8px}
@@ -493,9 +551,9 @@
   #soporteBtn.ver{display:block}
   #asisBtn{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:1500;width:52px;height:52px;
     border-radius:26px;padding:0;font-size:0;box-shadow:0 4px 16px rgba(13,148,64,.4);display:none;
-    background:#fff;color:var(--verde);border:1px solid var(--linea)}
+    background:var(--blanco);color:var(--verde);border:1px solid var(--linea)}
   #asisBtn.ver{display:grid;place-items:center}
-  #asisBtn:hover{background:var(--verde);color:#fff;border-color:var(--verde)}
+  #asisBtn:hover{background:var(--verde);color:var(--sobre-marca);border-color:var(--verde)}
   #asisBtn svg{width:24px;height:24px}
   body.en-campo #asisBtn{display:none}
 
@@ -505,7 +563,7 @@
   .asis-buscar button{flex:0 0 auto;padding:13px 18px}
   .asis-resp{background:var(--verde-tenue);color:var(--verde);border-radius:8px;padding:12px 14px;
     font-size:15px;font-weight:600;margin:10px 0}
-  .asis-f{border:1px solid var(--linea);border-radius:10px;padding:12px 14px;margin-bottom:8px;background:#fff}
+  .asis-f{border:1px solid var(--linea);border-radius:10px;padding:12px 14px;margin-bottom:8px;background:var(--blanco)}
   .asis-f[data-as-ensayo]{cursor:pointer}
   .asis-f[data-as-ensayo]:hover{border-color:var(--verde);box-shadow:0 2px 10px rgba(13,148,64,.12)}
   .asis-f .et{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--tenue);
@@ -519,13 +577,13 @@
   .asis-fuera p{margin:6px 0 0;font-size:13px;color:var(--texto);line-height:1.5}
   .asis-fuera p.ojo{color:var(--acento);background:var(--ambar);border-radius:6px;padding:8px 10px;margin-top:8px}
   .asis-resp.ia{background:var(--azul-tenue);color:var(--ink);font-weight:400;line-height:1.55}
-  .asis-permiso{margin-top:12px;border:1px solid var(--acento);border-radius:10px;padding:12px 14px;background:#fff}
+  .asis-permiso{margin-top:12px;border:1px solid var(--acento);border-radius:10px;padding:12px 14px;background:var(--blanco)}
   .asis-permiso pre.contexto{max-height:230px;overflow:auto;background:var(--papel);border:1px solid var(--linea);
     border-radius:8px;padding:10px 12px;font:12px/1.5 var(--mono);white-space:pre-wrap;margin:8px 0}
 
   /* ============================ ACCESO ============================ */
   .acceso{flex:1;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:24px 18px}
-  .caja{background:#fff;border-radius:14px;padding:30px 26px 22px;width:100%;max-width:380px;box-shadow:var(--sombra);text-align:center}
+  .caja{background:var(--blanco);border-radius:14px;padding:30px 26px 22px;width:100%;max-width:380px;box-shadow:var(--sombra);text-align:center}
   .caja .logo{height:116px;width:auto;display:block;margin:0 auto 18px}
   .caja .pre{margin:0;font-size:16px;font-weight:700}
   .caja .titulo{font-size:25px;line-height:1.15;margin:2px 0 10px;font-weight:700}
@@ -547,7 +605,7 @@
   /* El mapa manda: la barra de la actividad y las vistas son delgadas y
      todo lo que sobra es mapa, que es lo que se mira en el campo. */
   .campo{flex:1 1 auto;display:flex;flex-direction:column;min-height:0;min-width:0;position:relative}
-  .campo .actual{display:flex;gap:10px;align-items:center;padding:7px 12px;background:#fff;
+  .campo .actual{display:flex;gap:10px;align-items:center;padding:7px 12px;background:var(--blanco);
     border-bottom:1px solid var(--linea);flex:0 0 auto}
   .campo .actual .qué{flex:1;min-width:0}
   .campo .actual .qué b{display:block;font-size:15px;line-height:1.2}
@@ -558,7 +616,7 @@
   .avance b{font:600 16px var(--mono);color:var(--ink)}
   .avance .barra{height:4px;background:#E4E9E5;border-radius:2px;margin-top:3px;overflow:hidden}
   .avance .barra i{display:block;height:100%;background:var(--ok)}
-  .campo .vistas{display:flex;background:#fff;border-top:1px solid var(--linea);flex:0 0 auto;
+  .campo .vistas{display:flex;background:var(--blanco);border-top:1px solid var(--linea);flex:0 0 auto;
     padding-bottom:env(safe-area-inset-bottom)}
   .campo .vistas button{flex:1;background:none;border:0;border-radius:0;color:var(--tenue);
     display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;font-size:11px;font-weight:600}
@@ -609,7 +667,7 @@
   .opcion.on em{color:rgba(255,255,255,.85)}
 
   /* Teclado de números: teclas grandes, siempre el mismo, sin letras. */
-  .teclado{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:#fff;border-top:1px solid var(--linea);
+  .teclado{position:fixed;left:0;right:0;bottom:0;z-index:1200;background:var(--blanco);border-top:1px solid var(--linea);
     box-shadow:0 -6px 24px rgba(0,0,0,.22);padding:10px 10px calc(10px + env(safe-area-inset-bottom));display:none}
   body.con-teclado .teclado{display:block}
   /* Con el teclado abierto la hoja se sube encima de él: así se sigue
@@ -624,16 +682,16 @@
   .teclado .tnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
   .teclado .tnums button{padding:16px 0;font:600 22px var(--mono);background:var(--papel);color:var(--ink);
     border:1px solid var(--linea)}
-  .teclado .tnums button:hover{background:#fff;border-color:var(--verde)}
+  .teclado .tnums button:hover{background:var(--blanco);border-color:var(--verde)}
   .teclado .tpie{display:flex;gap:8px;margin-top:8px}
   .teclado .tpie button{flex:1;padding:14px;font-size:16px}
   @media (min-width:900px){ .teclado{left:auto;right:16px;bottom:16px;width:320px;border-radius:14px;border:1px solid var(--linea)} }
 
   /* Escoger qué se va a hacer antes de entrar a capturar. */
   .actividades{display:grid;gap:10px}
-  .act{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1px solid var(--linea);
+  .act{display:flex;align-items:center;gap:14px;text-align:left;background:var(--blanco);border:1px solid var(--linea);
     border-radius:var(--radio);padding:16px;color:var(--ink);font-weight:400;width:100%}
-  .act:hover{background:#fff;border-color:var(--verde);box-shadow:0 2px 10px rgba(13,148,64,.12)}
+  .act:hover{background:var(--blanco);border-color:var(--verde);box-shadow:0 2px 10px rgba(13,148,64,.12)}
   .act i{flex:0 0 auto;width:48px;height:48px;border-radius:12px;background:var(--verde-tenue);color:var(--verde);
     display:grid;place-items:center}
   .act i svg{width:26px;height:26px}
@@ -642,15 +700,15 @@
   #mapa,.mapa{position:absolute;inset:0;background:#DDE3DD}
   .mapa-caja{position:relative;height:60vh;min-height:320px;border-radius:var(--radio);overflow:hidden;border:1px solid var(--linea)}
   .herr{position:absolute;right:12px;top:12px;z-index:800;display:flex;flex-direction:column;gap:8px}
-  .herr button{width:46px;height:46px;border-radius:23px;background:#fff;color:var(--ink);border:1px solid var(--linea);
+  .herr button{width:46px;height:46px;border-radius:23px;background:var(--blanco);color:var(--ink);border:1px solid var(--linea);
     padding:0;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.22)}
   .herr button svg{width:22px;height:22px}
   /* Un ícono dentro de un botón de texto acompaña, no manda. */
   button svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}
   button.icono svg,.herr button svg,.lat-item svg,.tarjeta i svg,.act i svg,
   .campo .vistas button svg,#asisBtn svg,.cifron i svg{margin-right:0;vertical-align:baseline}
-  .herr button.on{background:var(--verde);color:#fff;border-color:var(--verde)}
-  .medida{position:absolute;left:12px;right:70px;top:12px;z-index:800;background:#fff;border-radius:10px;padding:9px 12px;
+  .herr button.on{background:var(--verde);color:var(--sobre-marca);border-color:var(--verde)}
+  .medida{position:absolute;left:12px;right:70px;top:12px;z-index:800;background:var(--blanco);border-radius:10px;padding:9px 12px;
     box-shadow:0 2px 10px rgba(0,0,0,.2);font-size:13px}
   .medida b{font:700 17px var(--mono);color:var(--ink)}
   .medida .bt{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
@@ -684,15 +742,15 @@
   .estado-red.rojo{background:var(--rojo-tenue);color:var(--error)}
   @keyframes late{0%,100%{opacity:1}50%{opacity:.25}}
   .filas{padding:8px}
-  .fila-p{display:flex;align-items:center;gap:10px;width:100%;background:#fff;border:1px solid var(--linea);border-radius:6px;
+  .fila-p{display:flex;align-items:center;gap:10px;width:100%;background:var(--blanco);border:1px solid var(--linea);border-radius:6px;
     padding:12px;margin-bottom:6px;color:var(--ink);text-align:left;font-weight:400}
-  .fila-p:hover{background:#fff;border-color:var(--verde)}
+  .fila-p:hover{background:var(--blanco);border-color:var(--verde)}
   .fila-p.ok{background:var(--verde-tenue);border-color:#BEDFA4}
   .fila-p i{width:10px;height:26px;border-radius:2px;flex:0 0 auto}
   .fila-p b{font:600 17px var(--mono);min-width:48px}
   .fila-p span{flex:1;font-size:13px;color:var(--tenue)}
   .fila-p em{font-style:normal;color:var(--verde);font-size:18px;font-weight:700}
-  .hoja{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;z-index:900;
+  .hoja{position:absolute;left:0;right:0;bottom:0;background:var(--blanco);border-radius:16px 16px 0 0;z-index:900;
     box-shadow:0 -4px 20px rgba(0,0,0,.2);padding:0 16px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);
     transition:transform .22s ease;max-height:80%;overflow-y:auto}
   .hoja.abierta{transform:translateY(0)}
@@ -756,7 +814,7 @@ var ESPERA_MAXIMA = 180000;   // Apps Script permite hasta 6 minutos por llamada
  * disponible: asistente») y uno cree que el módulo está malo.
  * Sube junto con VERSION_SERVIDOR de Code.gs.
  */
-var VERSION_PANTALLA = 10;
+var VERSION_PANTALLA = 11;
 var SERVIDOR_VIEJO = false;
 var SESION = null;
 var PARAMS = (function(){
@@ -766,6 +824,40 @@ var PARAMS = (function(){
   return o;
 })();
 var ENSAYO_INICIAL = D.idEnsayo || PARAMS.ensayo || '';
+
+/* ---------------------------- el tema ----------------------------
+ * Lo que la persona escogió: claro, oscuro o auto (lo que diga el
+ * teléfono o la computadora). En el documento solo queda claro u
+ * oscuro, ya resuelto, para que el CSS no tenga que repetir la paleta.
+ */
+function temaGuardado(){
+  try { return localStorage.getItem('ens_tema') || 'auto'; } catch (e) { return 'auto'; }
+}
+function temaOscuroDelSistema(){
+  return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function aplicarTema(){
+  var g = temaGuardado();
+  var oscuro = g === 'oscuro' || (g === 'auto' && temaOscuroDelSistema());
+  document.documentElement.setAttribute('data-tema', oscuro ? 'oscuro' : 'claro');
+  var m = document.getElementById('metaTema');
+  if (m) m.setAttribute('content', oscuro ? '#121512' : '#0D9440');
+}
+function ponerTema(t){
+  try { localStorage.setItem('ens_tema', t); } catch (e) {}
+  aplicarTema();
+  $$('.tema-op').forEach(function(b){
+    b.className = 'tema-op' + (b.dataset.temaOp === t ? ' on' : '');
+  });
+}
+// Si la persona cambia el tema del sistema con el módulo abierto y está
+// en automático, la pantalla lo sigue sin recargar.
+try {
+  var mq = window.matchMedia('(prefers-color-scheme: dark)');
+  var alCambiar = function(){ if (temaGuardado() === 'auto') aplicarTema(); };
+  if (mq.addEventListener) mq.addEventListener('change', alCambiar);
+  else if (mq.addListener) mq.addListener(alCambiar);
+} catch (e) {}
 
 /** La dirección desde la que se abrió el módulo, sin el archivo ni los parámetros. */
 function origenModulo(){
@@ -1567,6 +1659,18 @@ function lateralHTML(){
       (EN_APPS_SCRIPT ? '' : '<button class="lat-item" data-lat="version"><i>' + IC.revisar +
         '</i><span>Buscar versión nueva</span></button>') +
       '<button class="lat-item" data-lat="soporte"><i>' + IC.soporte + '</i><span>Soporte</span></button>' +
+      // Cada quien puede ver lo que el módulo anotó de él. El registro no
+      // es un secreto de la administración: así nadie se entera después.
+      '<button class="lat-item" data-lat="mia"><i>' + IC.revisar + '</i><span>Mi actividad</span></button>' +
+      '<div class="lat-tema">' +
+        '<span>Tema</span>' +
+        '<div class="tema-ops">' + [['auto', 'Automático'], ['claro', 'Claro'], ['oscuro', 'Oscuro']]
+          .map(function(t){
+            return '<button class="tema-op' + (temaGuardado() === t[0] ? ' on' : '') +
+                   '" data-tema-op="' + t[0] + '">' + t[1] + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
     '</div>' +
     '<div class="lat-pie"><b>' + h(SESION.nombre) + '</b><span>' + h(SESION.rolNombre || '') + '</span></div>' +
   '</nav>';
@@ -1578,6 +1682,9 @@ function cerrarLateral(){ document.body.classList.remove('lateral-abierto'); }
 function cablearLateral(){
   var lat = $('lateral');
   if (!lat) return;
+  // El tema se cambia sin cerrar el menú, para poder verlo al instante.
+  al('[data-tema-op]', 'click', function(b, ev){ ev.preventDefault(); ponerTema(b.dataset.temaOp); });
+
   al('[data-lat]', 'click', function(b){
     cerrarLateral();
     var d = b.dataset.lat;
@@ -1590,6 +1697,7 @@ function cablearLateral(){
     if (d === 'asistente') return abrirAsistente();
     if (d === 'version') return buscarActualizacion();
     if (d === 'soporte') return abrirSoporte();
+    if (d === 'mia') return ir(vistaMiActividad);
   }, lat);
   var velo = document.getElementById('veloLateral');
   if (!velo) {
@@ -5315,6 +5423,8 @@ function vistaConfiguracion(){
       '</div></section>' +
       '<section class="seccion"><h2>Acceso y comunicación</h2><div class="rejilla">' +
         accion('usuarios', IC.gente, 'Usuarios', 'roles, zonas y claves') +
+        accion('actividad', IC.revisar, 'Quién entró y qué hizo',
+               (r.conectados || 0) + ' conectado(s) ahora', r.fallidos ? '!' : '') +
         accion('soporte', IC.soporte, 'Soporte', n.casos ? n.casos + ' consultas abiertas' : 'consultas de los usuarios', n.casos || '') +
         accion('avisos', IC.aviso, 'Avisos automáticos', r.avisos.diaria ? 'activos a las 6:00 a.m.' : 'apagados', r.avisos.diaria ? '' : '!') +
         accion('calidad', IC.revisar, 'Calidad de los datos', 'todos los ensayos') +
@@ -5329,10 +5439,238 @@ function vistaConfiguracion(){
       CAMPOS: function(){ ir(function(){ vistaTabla('CAMPOS'); }); },
       CONTACTOS: function(){ ir(function(){ vistaTabla('CONTACTOS'); }); },
       usuarios: function(){ ir(vistaUsuarios); },
+      actividad: function(){ ir(vistaActividad); },
       soporte: function(){ ir(function(){ vistaSoporte(r.soporteEmail, r.gemini); }); },
       avisos: function(){ ir(function(){ vistaAvisos(r.avisos); }); },
       calidad: function(){ ir(function(){ vistaCalidad(''); }); }
     });
+  }).catch(function(e){ cuerpo.innerHTML = '<div class="vacio">' + h(e.message) + '</div>'; });
+}
+
+/*
+ * La bitácora guarda las acciones con nombre de máquina (CREAR_ENSAYO).
+ * Aquí se traducen a lo que uno diría. Lo que no esté en la lista se
+ * muestra tal cual, en minúsculas y sin guiones bajos: así una acción
+ * nueva del servidor no se ve rota en una pantalla vieja.
+ */
+var QUE_HIZO = {
+  ACCESO: 'entró', ACCESO_FALLIDO: 'intento fallido', SALIDA: 'salió',
+  CREAR_ENSAYO: 'creó un ensayo', EDITAR_ENSAYO: 'editó un ensayo',
+  ELIMINAR_ENSAYO: 'eliminó un ensayo', CERRAR_ENSAYO: 'cerró un ensayo',
+  SINCRONIZAR: 'subió capturas', CAPTURA: 'capturó',
+  COSECHA: 'registró cosecha', NOTA: 'escribió una nota',
+  USUARIO: 'cambió un usuario', USUARIO_ALTA: 'agregó un usuario',
+  USUARIO_BAJA: 'dio de baja a un usuario', CLAVE_CAMBIADA: 'cambió una clave',
+  SESION_CERRADA: 'cerró la sesión de alguien', SESIONES_CERRADAS: 'cerró sesiones',
+  EXPORTAR_DATOS: 'exportó datos', CARGAR_BASE: 'cargó la capa de lotes',
+  CARGAR_CORTES: 'cargó el programa de corte', CATALOGO: 'cambió un catálogo',
+  CONFIGURAR: 'cambió la configuración', CORREO: 'envió correo',
+  IA_CON_DATOS: 'consultó la IA con datos', INSTALAR_ESTRUCTURA: 'instaló el módulo'
+};
+function queHizo(a){
+  return QUE_HIZO[a] || String(a || '').toLowerCase().replace(/_/g, ' ');
+}
+
+/* ------------------- quién entró y qué hizo ------------------- */
+/*
+ * Para el propietario. Tres preguntas y nada más: quién está adentro,
+ * qué ha hecho cada quien, y si alguien está tocando la puerta sin
+ * permiso. No se registra dónde anda la gente ni qué mira; solo lo que
+ * cambia datos, y cada quien puede ver lo suyo en «Mi actividad».
+ */
+function vistaActividad(){
+  var cuerpo = armazon('Quién entró y qué hizo', 'Configuración');
+  var filtro = { usuario: '', accion: '', desde: '', hasta: '', texto: '' };
+  var pestana = 'gente';
+
+  function cargar(){
+    api('actividad', filtro)
+      .then(pintar)
+      .catch(function(e){ cuerpo.innerHTML = '<div class="vacio">' + h(e.message) + '</div>'; });
+  }
+
+  function pintar(r){
+    cuerpo.innerHTML =
+      '<p class="guia">El módulo anota lo que cambia datos: quién entra, quién crea o edita un ensayo, ' +
+        'quién sincroniza capturas y quién toca la configuración. Sirve para revisar un dato que no ' +
+        'cuadra y para ver si alguien intenta entrar sin permiso. Cada usuario puede ver lo suyo desde ' +
+        'su propio menú.</p>' +
+      '<div class="cifras">' +
+        cifra(r.conectados.length, 'conectados ahora') +
+        cifra(r.gente.filter(function(g){ return g.activo; }).length, 'usuarios activos') +
+        cifra(r.registro.length, 'movimientos en la lista') +
+        cifra(r.fallidos, 'intentos fallidos') +
+      '</div>' +
+      (r.fallidos > 5 ? '<div class="aviso-chico" style="margin:0 0 14px">Hay <b>' + r.fallidos +
+        '</b> intentos de entrada fallidos en lo que lleva guardado la bitácora. Si no fue alguien ' +
+        'olvidando su clave, cambie las claves en Usuarios.</div>' : '') +
+
+      '<div class="pestanas chicas" style="margin-bottom:12px">' +
+        [['gente', 'Por persona'], ['conectados', 'Conectados ahora'],
+         ['registro', 'Todo el registro'], ['revision', 'Revisión de la puerta']]
+          .map(function(p){
+            return '<button class="' + (pestana === p[0] ? 'on' : '') + '" data-pest="' + p[0] + '">' + p[1] + '</button>';
+          }).join('') +
+      '</div><div id="aCuerpo"></div>';
+
+    // Cada pestaña vuelve a preguntarle al servidor. «Conectados ahora»
+    // tiene que decir ahora, no lo que había cuando se abrió la pantalla.
+    al('[data-pest]', 'click', function(b){ pestana = b.dataset.pest; cargar(); }, cuerpo);
+    seccion(r);
+  }
+
+  function seccion(r){
+    $$('[data-pest]', cuerpo).forEach(function(b){ b.className = b.dataset.pest === pestana ? 'on' : ''; });
+    var c = $('aCuerpo');
+
+    if (pestana === 'gente') {
+      c.innerHTML = '<div class="tabla-env"><table class="tabla">' +
+        '<tr><th>Usuario</th><th>Rol</th><th>Último acceso</th><th>Movimientos</th>' +
+        '<th>Capturas</th><th>Ensayos</th><th></th></tr>' +
+        r.gente.map(function(g){
+          return '<tr' + (g.activo ? '' : ' class="inactivo"') + '>' +
+            '<td><b>' + h(g.nombre || g.usuario) + '</b><div class="tenue mono">' + h(g.usuario) +
+              (g.conectado ? ' <span class="chip verde">conectado</span>' : '') +
+              (g.frenado ? ' <span class="chip rojo">frenado</span>' : '') + '</div></td>' +
+            '<td>' + h(g.rol) + '</td>' +
+            '<td class="mono">' + h(g.ultimoAcceso || '—') + '</td>' +
+            '<td class="num">' + g.acciones + '</td>' +
+            '<td class="num">' + g.capturas + '</td>' +
+            '<td class="num">' + g.ensayos + '</td>' +
+            '<td>' + (g.frenado
+              ? '<button class="sec chico" data-soltar="' + h(g.usuario) + '">Dejarlo entrar ya</button>'
+              : '<button class="sec chico" data-ver="' + h(g.usuario) + '">Ver lo suyo</button>') + '</td></tr>';
+        }).join('') + '</table></div>' +
+        '<p class="guia" style="margin-top:10px">Los movimientos y las capturas se cuentan sobre los ' +
+        'últimos ' + r.tope + ' renglones de la bitácora, que es lo que se lee de una vez.</p>';
+      al('[data-ver]', 'click', function(b){
+        filtro.usuario = b.dataset.ver; filtro.accion = ''; filtro.texto = '';
+        pestana = 'registro'; cargar();
+      }, c);
+      // El freno se suelta a mano cuando el que se equivocó está en el
+      // campo y no puede esperar quince minutos parado en el lote.
+      al('[data-soltar]', 'click', function(b){
+        b.disabled = true;
+        api('soltarFreno', b.dataset.soltar).then(function(x){ msg(x.mensaje, 'ok'); cargar(); })
+          .catch(function(e){ b.disabled = false; msg(e.message, 'err'); });
+      }, c);
+
+    } else if (pestana === 'conectados') {
+      c.innerHTML = r.conectados.length
+        ? '<div class="tabla-env"><table class="tabla">' +
+          '<tr><th>Usuario</th><th>Entró</th><th>Lleva</th><th>Dispositivo</th><th>Vence</th><th></th></tr>' +
+          r.conectados.map(function(s){
+            return '<tr><td><b>' + h(s.usuario) + '</b></td><td class="mono">' + h(s.desde) + '</td>' +
+              '<td>' + (s.horas < 1 ? 'menos de 1 h' : s.horas + ' h') + '</td>' +
+              '<td class="tenue">' + h(s.dispositivo || '—') + '</td>' +
+              '<td class="mono">' + h(s.hasta) + '</td>' +
+              '<td><button class="sec chico" data-sacar="' + h(s.usuario) + '">Cerrar sesión</button></td></tr>';
+          }).join('') + '</table></div>' +
+          '<p class="guia" style="margin-top:10px">Cerrar la sesión sirve cuando alguien perdió el ' +
+          'teléfono o dejó el puesto: la próxima vez que abra, le pide la clave.</p>'
+        : '<div class="vacio">Nadie tiene sesión abierta en este momento.</div>';
+      al('[data-sacar]', 'click', function(b){
+        var u = b.dataset.sacar;
+        if (!confirm('¿Cerrar todas las sesiones de ' + u + '?\n\nLa próxima vez que abra el módulo le va a pedir la clave.')) return;
+        b.disabled = true;
+        api('sacarUsuario', u).then(function(x){ msg(x.mensaje, 'ok'); cargar(); })
+          .catch(function(e){ b.disabled = false; msg(e.message, 'err'); });
+      }, c);
+
+    } else if (pestana === 'revision') {
+      c.innerHTML = '<div class="vacio">Revisando…</div>';
+      api('seguridad').then(function(s){
+        c.innerHTML =
+          '<p class="guia">La dirección del módulo está en un repositorio público de GitHub, ' +
+          'así que cualquiera puede tocar la puerta. Lo único que separa los datos del ingenio de ' +
+          'un desconocido es la clave de ustedes. Esto es lo que el módulo revisó de esa puerta.</p>' +
+          (s.avisos.length
+            ? s.avisos.map(function(a){
+                return '<div class="aviso-chico" style="margin:0 0 10px"><b>' + h(a.que) + '</b><br>' +
+                       h(a.porque) + '</div>';
+              }).join('')
+            : '<div class="aviso-barra ok">No hay nada que corregir: claves estrenadas, ' +
+              'sin usuarios dormidos y sin sesiones viejas abiertas.</div>') +
+          '<section class="seccion"><h2>Cómo está cerrada la puerta</h2>' +
+          '<div class="tabla-env"><table class="tabla">' +
+            fila('Largo mínimo de la clave', s.claves.largo + ' caracteres, y no puede ser de las obvias ' +
+                 '(1234, 000000, el propio usuario). Las claves viejas siguen sirviendo hasta que se cambien.') +
+            fila('Si alguien prueba clave tras clave', 'A los ' + s.claves.topeUsuario + ' intentos con el mismo ' +
+                 'usuario, el módulo lo frena ' + s.claves.minutos + ' minutos, y más si insiste. ' +
+                 'Usted lo puede soltar antes desde «Por persona».') +
+            fila('Si prueba la misma clave contra todos', 'A los ' + s.claves.topeTotal + ' intentos fallidos entre ' +
+                 'todos los usuarios, el módulo frena los accesos un rato. Así no sirve ir uno por uno.') +
+            fila('Cuando eso pasa', 'Le llega un correo con qué usuario estaban probando y si existe. ' +
+                 'Como mucho uno cada dos horas, para que no se le llene el buzón.') +
+            fila('Cuánto dura una sesión', s.claves.dias + ' días sin volver a pedir la clave, para que el ' +
+                 'teléfono no la pida en media finca. Si uno se pierde, ciérrela en «Conectados ahora».') +
+            fila('Las claves en la hoja', 'No están. Se guarda una huella de la clave, no la clave. ' +
+                 'Lo único en texto es la que usted acaba de poner, y solo hasta que esa persona entre.') +
+            fila('Lo que se escribe en los formularios', 'Entra a la hoja como texto, nunca como fórmula, ' +
+                 'y sale a la pantalla como texto, nunca como código.') +
+          '</table></div></section>';
+        function fila(q, r){
+          return '<tr><td style="width:34%"><b>' + h(q) + '</b></td><td>' + h(r) + '</td></tr>';
+        }
+      }).catch(function(e){ c.innerHTML = '<div class="vacio">' + h(e.message) + '</div>'; });
+
+    } else {
+      c.innerHTML =
+        '<div class="filtros">' +
+          '<input id="fTexto" placeholder="Buscar en el detalle" value="' + h(filtro.texto) + '">' +
+          '<select id="fUsuario">' + opciones(r.gente.map(function(g){ return { v: g.usuario, t: g.nombre || g.usuario }; }), filtro.usuario, 'Todos los usuarios') + '</select>' +
+          '<select id="fAccion">' + opciones(r.tipos.map(function(t){ return { v: t.valor, t: queHizo(t.valor) + ' (' + t.veces + ')' }; }), filtro.accion, 'Todo lo que pasó') + '</select>' +
+          '<input id="fDesde" type="date" value="' + h(filtro.desde) + '" title="Desde">' +
+          '<input id="fHasta" type="date" value="' + h(filtro.hasta) + '" title="Hasta">' +
+          '<button class="sec" id="fLimpiar">Limpiar</button>' +
+        '</div>' +
+        (r.registro.length
+          ? '<div class="tabla-env"><table class="tabla">' +
+            '<tr><th>Cuándo</th><th>Quién</th><th>Qué</th><th>Detalle</th></tr>' +
+            r.registro.map(function(b){
+              return '<tr' + (b.accion.indexOf('ERROR') === 0 || b.accion === 'ACCESO_FALLIDO' ? ' class="tarde"' : '') + '>' +
+                '<td class="mono">' + h(b.fecha) + '</td>' +
+                '<td>' + h(b.usuario) + '</td>' +
+                '<td>' + h(queHizo(b.accion)) + '</td>' +
+                '<td class="tenue">' + h(b.detalle) + '</td></tr>';
+            }).join('') + '</table></div>' +
+            (r.registro.length >= 400 ? '<p class="guia" style="margin-top:10px">Se muestran los ' +
+              'primeros 400. Afine el filtro para ver el resto.</p>' : '')
+          : '<div class="vacio">Nada con ese filtro.</div>');
+
+      var aplicar = function(){
+        filtro.texto = val('fTexto'); filtro.usuario = val('fUsuario'); filtro.accion = val('fAccion');
+        filtro.desde = val('fDesde'); filtro.hasta = val('fHasta');
+        cargar();
+      };
+      ['fUsuario', 'fAccion', 'fDesde', 'fHasta'].forEach(function(id){ $(id).onchange = aplicar; });
+      var reloj = null;
+      $('fTexto').oninput = function(){ clearTimeout(reloj); reloj = setTimeout(aplicar, 400); };
+      $('fLimpiar').onclick = function(){
+        filtro = { usuario: '', accion: '', desde: '', hasta: '', texto: '' }; cargar();
+      };
+    }
+  }
+
+  cargar();
+}
+
+/** Lo que cada quien puede ver de sí mismo, sin ser propietario. */
+function vistaMiActividad(){
+  var cuerpo = armazon('Mi actividad', '');
+  api('miActividad').then(function(r){
+    cuerpo.innerHTML =
+      '<p class="guia">Esto es lo que el módulo tiene anotado de usted: cada vez que entró y cada cosa ' +
+      'que cambió datos. El propietario de la aplicación ve lo mismo. No se guarda dónde anda ni qué ' +
+      'mira, solo lo que cambia.</p>' +
+      (r.registro.length
+        ? '<div class="tabla-env"><table class="tabla"><tr><th>Cuándo</th><th>Qué</th><th>Detalle</th></tr>' +
+          r.registro.map(function(b){
+            return '<tr><td class="mono">' + h(b.fecha) + '</td>' +
+              '<td>' + h(queHizo(b.accion)) + '</td>' +
+              '<td class="tenue">' + h(b.detalle) + '</td></tr>';
+          }).join('') + '</table></div>'
+        : '<div class="vacio">Todavía no hay nada anotado de usted.</div>');
   }).catch(function(e){ cuerpo.innerHTML = '<div class="vacio">' + h(e.message) + '</div>'; });
 }
 
